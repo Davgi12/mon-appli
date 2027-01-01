@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; img-src 'self' data:">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes notes">
+<meta name="theme-color" content="#f4f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101a18" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<title>Mes notes</title>
+<style>
+:root{--fond:#f4f6f3;--carte:#fff;--encre:#14231f;--doux:#5a6b66;--trait:#dfe5e1;--vert:#0f6b57;--sur:#fff;--pale:#dcebe5;--rouge:#b3361f;--rpale:#fbe4de;--ambre:#855500;--apale:#fbedcf}
+@media(prefers-color-scheme:dark){:root{--fond:#101a18;--carte:#192623;--encre:#ecf2ef;--doux:#9db0aa;--trait:#2b3b37;--vert:#62cbb0;--sur:#08201a;--pale:#1f3b34;--rouge:#ff9c86;--rpale:#45241d;--ambre:#f2c15c;--apale:#3d3118}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--fond);color:var(--encre);font:16px/1.45 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:620px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:28px;letter-spacing:-.02em;line-height:1.15}h2{font-size:18px;margin:26px 0 10px}
+p,small{color:var(--doux)}small{font-size:13px}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:16px;margin-top:12px}
+.liste{background:var(--carte);border:1px solid var(--trait);border-radius:16px;overflow:hidden}
+.ligne{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;padding:13px 16px;min-height:52px;border:0;border-top:1px solid var(--trait);background:none;color:inherit;font:inherit;text-align:left}
+.ligne:first-child{border-top:0}.ligne>div{min-width:0;overflow-wrap:anywhere}.ligne b{font-weight:600;display:block}
+.val{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;white-space:nowrap;text-align:right}
+.val small{display:block;font-weight:400}
+.gros{font-size:54px;font-weight:750;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}.gros span{font-size:22px;color:var(--doux);font-weight:500;letter-spacing:0}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--pale);color:var(--vert);margin-top:3px}
+.pill.r{background:var(--rpale);color:var(--rouge)}.pill.a{background:var(--apale);color:var(--ambre)}
+.avis{background:var(--apale);color:var(--ambre);border-radius:14px;padding:12px 14px;margin-top:12px}
+.barre{text-decoration:line-through;opacity:.65}
+.heure{width:52px;flex:none;font-variant-numeric:tabular-nums;font-weight:600}.heure small{display:block;font-weight:400}.grand{flex:1}
+.btn{display:block;width:100%;min-height:50px;padding:13px;border:0;border-radius:14px;background:var(--vert);color:var(--sur);font:600 16px system-ui,sans-serif;text-align:center;text-decoration:none;margin-top:12px}
+.btn.b{background:var(--pale);color:var(--vert)}
+select,input{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--trait);border-radius:12px;background:var(--carte);color:inherit;font:16px system-ui,sans-serif;margin-top:12px}
+nav{position:fixed;inset:auto 0 0;background:var(--carte);border-top:1px solid var(--trait);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:155px;min-height:60px;border:0;background:none;color:var(--doux);font:600 13px system-ui,sans-serif}
+nav svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current=page]{color:var(--vert)}
+:focus-visible{outline:3px solid var(--vert);outline-offset:-3px}
+.courbe{width:100%;height:auto;display:block;margin-top:10px}.courbe text{fill:var(--doux);font-size:12px}
+.tete{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.tete button{border:1px solid var(--trait);background:var(--carte);color:inherit;border-radius:12px;min-height:44px;padding:0 14px;font:600 14px system-ui,sans-serif}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="vue" aria-live="polite"></main>
+<nav id="nav" hidden aria-label="Menu">
+<button data-o="accueil"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Accueil</button>
+<button data-o="notes"><svg viewBox="0 0 24 24"><path d="M4 19h16M5 15l5-5 4 3 5-7"/></svg>Notes</button>
+<button data-o="cours"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Cours</button>
+<button data-o="vacances"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></svg>Vacances</button>
+</nav>
+<script>
+"use strict";
+const $=(s)=>document.querySelector(s),TZ="Europe/Paris",J=86400000;
+const e=(s)=>String(s??"").replace(/[&<>"']/g,(c)=>"&#"+c.charCodeAt(0)+";");
+const fr=(n)=>typeof n==="number"?String(Math.round(n*100)/100).replace(".",","):"–";
+const date=(t,o)=>new Date(t).toLocaleDateString("fr-FR",{timeZone:TZ,...o});
+const heure=(t)=>new Date(t).toLocaleTimeString("fr-FR",{timeZone:TZ,hour:"2-digit",minute:"2-digit"});
+const jourDe=(t)=>new Date(t).toLocaleDateString("sv-SE",{timeZone:TZ});
+const midi=(j)=>new Date(j+"T12:00:00").getTime();
+const long=(t)=>date(t,{weekday:"long",day:"numeric",month:"long"});
+const maj=(s)=>s.charAt(0).toUpperCase()+s.slice(1);
+const lire=(k)=>{try{return localStorage.getItem(k)}catch{return null}};
+const garder=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let D=null,onglet="accueil",matiere=null,periode=null,hors=false;
+const bonneCle=(c)=>/^[0-9a-f]{64}$/i.test(c||"");
+// Le lien contient la clé des notes, le jeton de lecture et le nom du projet privé.
+function lireLien(s){
+  const q=new URLSearchParams(String(s).split("#")[1]||""),l={cle:q.get("cle"),jeton:q.get("jeton"),depot:q.get("depot")};
+  return bonneCle(l.cle)&&/^[\w-]{20,300}$/.test(l.jeton||"")&&/^[\w-]+\/[\w.-]+$/.test(l.depot||"")?l:null;
+}
+let acces=lireLien(location.hash);
+if(!acces)try{acces=JSON.parse(lire("acces"))}catch{}
+if(acces)garder("acces",JSON.stringify(acces));
+const pret=()=>!!acces&&bonneCle(acces.cle);
+
+async function dechiffrer(texte,c){
+  const b=Uint8Array.from(atob(texte.trim()),(x)=>x.charCodeAt(0));
+  const k=await crypto.subtle.importKey("raw",Uint8Array.from(c.match(/../g),(h)=>parseInt(h,16)),"AES-GCM",false,["decrypt"]);
+  // Le fichier contient : iv (12), sceau (16), données. Le navigateur veut le sceau à la fin.
+  const m=new Uint8Array(b.length-12);m.set(b.subarray(28));m.set(b.subarray(12,28),b.length-28);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},k,m)));
+}
+async function charger(){
+  if(!pret())return ecranCle();
+  let t=null,r=null;hors=false;
+  try{r=await fetch(`https://api.github.com/repos/${acces.depot}/contents/docs/notes.chiffre`,{cache:"no-store",headers:{Accept:"application/vnd.github.raw+json",Authorization:"Bearer "+acces.jeton}})}catch{}
+  if(r?.status===401)return ecranCle("La clé de lecture GitHub n'est plus valable. Crées-en une nouvelle, puis relance « npm run telephone » sur ton ordinateur.");
+  if(r?.ok)t=await r.text();else{t=lire("copie");hors=true}
+  if(!t)return r?.status===404?message("Pas encore de notes","Le programme n'a pas encore préparé tes notes, ou la clé de lecture ne donne pas accès au bon projet. Lance Actions sur GitHub, puis réessaie."):message("Pas de connexion","Vérifie ton réseau puis réessaie.");
+  try{D=await dechiffrer(t,acces.cle)}catch{return ecranCle("Cette clé n'ouvre pas tes notes. Rescanne le QR code affiché par ton ordinateur.")}
+  garder("copie",t);periode=periode&&D.periodes[periode]?periode:D.courante;afficher();
+}
+function message(t,p){$("#nav").hidden=true;$("#vue").innerHTML=`<h1>${e(t)}</h1><p style="margin-top:8px">${e(p)}</p><button class="btn" data-a="recharger">Réessayer</button>`}
+function ecranCle(err){$("#nav").hidden=true;$("#vue").innerHTML=`<h1>Mes notes</h1><p style="margin-top:8px">Scanne le QR code affiché par ton ordinateur, ou colle ton lien ici.</p>${err?`<div class="avis" role="alert">${e(err)}</div>`:""}<label><small>Ton lien</small><input id="cle" type="password" autocomplete="off"></label><button class="btn" data-a="cle">Ouvrir mes notes</button><button class="btn b" data-a="demo">Voir un exemple</button>`}
+
+const P=()=>D.periodes[periode]||{notes:[],matieres:{},generale:null,classe:null};
+const sur20=(n)=>typeof n.note==="number"&&n.sur?n.note/n.sur*20:null;
+const noteTxt=(n)=>typeof n.note==="number"?`${fr(n.note)}<small style="display:inline">/${fr(n.sur)}</small>`:e(n.note??"En attente");
+const vide=(t)=>`<div class="carte"><p>${e(t)}</p></div>`;
+
+function courbe(pts,nom){
+  if(pts.length<2)return "";
+  const W=330,H=170,g=30,d=16,h=16,b=28,v=pts.map((p)=>p.y);
+  let lo=Math.max(0,Math.floor(Math.min(...v)-1)),hi=Math.min(20,Math.ceil(Math.max(...v)+1));
+  const X=(i)=>g+i/(pts.length-1)*(W-g-d),Y=(y)=>h+(hi-y)/(hi-lo)*(H-h-b);
+  const ax=[lo,(lo+hi)/2,hi].map((y)=>`<line x1="${g}" x2="${W-d}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--trait)"/><text x="0" y="${Y(y)+4}">${fr(y)}</text>`).join("");
+  const f=(t)=>e(date(t,{day:"numeric",month:"short"}));
+  return `<svg class="courbe" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(nom)} : de ${fr(v[0])} à ${fr(v.at(-1))} sur 20">${ax}<polyline fill="none" stroke="var(--vert)" stroke-width="3" stroke-linejoin="round" points="${pts.map((p,i)=>X(i)+","+Y(p.y)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="${pts.length>25?2.5:4.5}" fill="var(--vert)"/>`).join("")}<text x="${g}" y="${H-6}">${f(pts[0].t)}</text><text x="${W-d}" y="${H-6}" text-anchor="end">${f(pts.at(-1).t)}</text></svg>`;
+}
+const ligneNote=(n,m)=>`<div class="ligne"><div><b>${e(m?n.titre||"Note":n.matiere)}</b><small>${m?"":n.titre?e(n.titre)+" · ":""}${e(date(midi(n.date),{day:"numeric",month:"short"}))} · coef ${fr(n.coef)}</small></div><div class="val">${noteTxt(n)}${n.classe!=null?`<small>classe ${fr(n.classe)}</small>`:""}</div></div>`;
+const etatCours=(c)=>c.annule?`<span class="pill r">${e(c.statut||"Annulé")}</span>`:(c.statut?`<span class="pill a">${e(c.statut)}</span> `:"")+(c.controle?`<span class="pill">Contrôle</span>`:"");
+const ligneCours=(c,j)=>`<div class="ligne"><div class="heure">${heure(c.debut)}<small>${j?e(date(c.debut,{weekday:"short",day:"numeric"})):heure(c.fin)}</small></div><div class="grand"><b class="${c.annule?"barre":""}">${e(c.matiere)}</b><small>${e([c.profs,c.salles&&"salle "+c.salles].filter(Boolean).join(" · "))}</small><div>${etatCours(c)}</div></div></div>`;
+const aVenir=()=>D.cours.filter((c)=>c.fin>Date.now());
+const choixPeriode=()=>{const l=Object.keys(D.periodes);return l.length<2?"":`<label><small>Période</small><select id="periode">${l.map((p)=>`<option ${p===periode?"selected":""}>${e(p)}</option>`).join("")}</select></label>`};
+const tete=(t,s)=>`<div class="tete"><div><h1>${e(t)}</h1><small>${s||""}</small></div><button data-a="recharger">Actualiser</button></div>`;
+
+const ECRANS={
+accueil(){
+  const p=P(),h=D.historique.filter((x)=>x.periode===periode&&x.generale!=null).map((x)=>({t:x.t,y:x.generale}));
+  const ch=aVenir().filter((c)=>c.annule||c.statut||c.controle).slice(0,6);
+  const vac=D.vacances.find((v)=>v.fin+J>Date.now()&&v.fin-v.debut>=3*J);
+  const jours=vac?Math.round((midi(jourDe(vac.debut))-midi(jourDe(Date.now())))/J):0;
+  const r=D.maj?`Mis à jour ${e(date(D.maj,{weekday:"long",day:"numeric",month:"long"}))} à ${heure(D.maj)}`:"";
+  return tete("Mes notes",r)+(D.reconnexion?`<div class="avis" role="alert">Pronote demande une reconnexion. Refais « npm run connexion » sur ton ordinateur.</div>`:"")+(hors?`<div class="avis">Connexion impossible : voici les dernières infos enregistrées.</div>`:"")
+  +`<div class="carte"><small>Moyenne générale · ${e(periode||"")}</small><div class="gros">${fr(p.generale)}<span> /20</span></div>${p.classe!=null?`<small>Classe : ${fr(p.classe)}</small>`:""}${courbe(h,"Moyenne générale")||`<p style="margin-top:8px"><small>La courbe de ta moyenne se dessinera au fil des nouvelles notes.</small></p>`}</div>`
+  +`<h2>À savoir</h2>`+(ch.length?`<div class="liste">${ch.map((c)=>ligneCours(c,true)).join("")}</div>`:vide("Aucun prof absent, changement ou contrôle annoncé."))
+  +(vac?`<div class="carte"><b>${e(vac.nom)}</b><p>${jours>0?`Dans ${jours} jour${jours>1?"s":""}`:`En ce moment, jusqu'au ${e(long(vac.fin))}`}</p></div>`:"")
+  +`<h2>Dernières notes</h2>`+(p.notes.length?`<div class="liste">${p.notes.slice(0,5).map((n)=>ligneNote(n)).join("")}</div>`:vide("Aucune note dans cette période."))
+  +(/^https:\/\//.test(D.pronote||"")?`<a class="btn" href="${e(D.pronote)}" target="_blank" rel="noopener noreferrer">Ouvrir Pronote</a>`:"");
+},
+notes(){
+  const p=P();
+  if(matiere){
+    const l=p.notes.filter((n)=>n.matiere===matiere),pts=l.filter((n)=>sur20(n)!=null).map((n)=>({t:midi(n.date),y:sur20(n)})).reverse();
+    return `<div class="tete"><div><h1>${e(matiere)}</h1><small>${e(periode)}</small></div><button data-a="retour">Retour</button></div><div class="carte"><small>Ma moyenne</small><div class="gros">${fr(p.matieres[matiere])}<span> /20</span></div>${pts.length>1?`<p style="margin-top:10px"><small>Tes notes, ramenées sur 20</small></p>`+courbe(pts,"Notes"):""}</div><h2>Notes</h2>`+(l.length?`<div class="liste">${l.map((n)=>ligneNote(n,true)).join("")}</div>`:vide("Aucune note."));
+  }
+  const noms=[...new Set([...Object.keys(p.matieres),...p.notes.map((n)=>n.matiere)])].sort((a,b)=>a.localeCompare(b,"fr"));
+  return tete("Notes")+choixPeriode()+`<h2>Par matière</h2>`+(noms.length?`<div class="liste">${noms.map((m)=>{const k=p.notes.filter((n)=>n.matiere===m).length;return `<button class="ligne" data-m="${e(m)}"><div><b>${e(m)}</b><small>${k} note${k>1?"s":""}</small></div><div class="val">${fr(p.matieres[m])}</div></button>`}).join("")}</div>`:vide("Aucune matière."))
+  +(D.evaluations.length?`<h2>Évaluations</h2><div class="liste">${D.evaluations.map((v)=>`<div class="ligne"><div><b>${e(v.matiere)}</b><small>${e(v.titre)} · ${e(date(midi(v.date),{day:"numeric",month:"short"}))}</small><div>${v.niveaux.map((x)=>`<span class="pill">${e(x)}</span>`).join(" ")}</div></div></div>`).join("")}</div>`:"");
+},
+cours(){
+  const g={};for(const c of aVenir())(g[jourDe(c.debut)]??=[]).push(c);
+  return tete("Cours","Les deux prochaines semaines")+(Object.entries(g).map(([j,l])=>`<h2>${e(maj(long(midi(j))))}</h2><div class="liste">${l.map((c)=>ligneCours(c)).join("")}</div>`).join("")||vide("Aucun cours pour le moment. Pendant les vacances, c'est normal."));
+},
+vacances(){
+  const l=D.vacances.filter((v)=>v.fin+J>Date.now());
+  return tete("Vacances","Et jours fériés")+(l.length?`<div class="liste" style="margin-top:16px">${l.map((v)=>`<div class="ligne"><div><b>${e(v.nom)}</b><small>${jourDe(v.debut)===jourDe(v.fin)?e(maj(long(v.debut))):`Du ${e(long(v.debut))} au ${e(long(v.fin))}`}</small></div></div>`).join("")}</div>`:vide("Les dates apparaîtront après le prochain passage du programme."));
+}};
+function afficher(){$("#nav").hidden=false;$("#vue").innerHTML=ECRANS[onglet]();document.querySelectorAll("nav button").forEach((b)=>b.dataset.o===onglet?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
+
+function exemple(){
+  const t=Date.now(),j=(n)=>jourDe(t+n*J),h=(d,x)=>midi(j(d))+(x-12)*3600000,N=(matiere,jr,titre,note,classe,coef=1,sur=20)=>({matiere,date:j(-jr),titre,note,sur,coef,classe});
+  const C=(d,x,matiere,profs,salles,o={})=>({debut:h(d,x),fin:h(d,x+1),matiere,profs,salles,annule:false,statut:"",controle:false,...o});
+  return {maj:t-9e5,courante:"Trimestre 2",pronote:"",reconnexion:false,
+  periodes:{"Trimestre 2":{generale:13.84,classe:12.1,matieres:{"Mathématiques":14.25,"Français":12.5,"Anglais":15.75,"Histoire-géo":13,"Physique-chimie":13.7},notes:[N("Mathématiques",2,"Fonctions",15.5,11.8,2),N("Anglais",4,"Oral",17,13.2),N("Français",6,"Dissertation",12.5,10.9,2),N("Physique-chimie",9,"TP",8.5,7,1,10),N("Mathématiques",13,"Interro",11,10.4),N("Histoire-géo",16,"Croquis",13,12.2),N("Anglais",20,"Vocabulaire",14.5,12),N("Mathématiques",24,"DM",16,13.5,.5),N("Physique-chimie",27,"Contrôle","Absent",11)]}},
+  historique:[12.6,12.9,12.7,13.4,13.84].map((g,i)=>({t:t-(28-i*6.5)*J,periode:"Trimestre 2",generale:g})),
+  cours:[C(1,8,"Mathématiques","M. Exemple","204",{controle:true}),C(1,9,"Anglais","Mme Modèle","112",{annule:true,statut:"Prof. absent"}),C(1,10,"Français","Mme Essai","108"),C(2,8,"Histoire-géo","M. Test","301",{statut:"Cours déplacé"}),C(2,9,"Physique-chimie","Mme Essai","Labo 2")],
+  evaluations:[{matiere:"Anglais",titre:"Compréhension orale",date:j(-5),niveaux:["Très bonne maîtrise"]}],
+  vacances:[{nom:"Vacances d'hiver",debut:t+22*J,fin:t+37*J},{nom:"Vacances de printemps",debut:t+78*J,fin:t+93*J}]};
+}
+function demo(){D=exemple();periode=D.courante;afficher()}
+document.addEventListener("click",(ev)=>{
+  const b=ev.target.closest("button");if(!b)return;const a=b.dataset;
+  if(a.o){onglet=a.o;matiere=null}else if(a.m)matiere=a.m;else if(a.a==="retour")matiere=null;
+  else if(a.a==="recharger")return pret()?charger():D?demo():ecranCle();
+  else if(a.a==="demo")return demo();
+  else if(a.a==="cle"){const l=lireLien($("#cle").value.trim());if(!l)return ecranCle("Ce lien n'est pas complet.");acces=l;garder("acces",JSON.stringify(l));return charger()}
+  else return;
+  afficher();scrollTo(0,0);
+});
+document.addEventListener("change",(ev)=>{if(ev.target.id==="periode"){periode=ev.target.value;afficher()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&D&&pret())charger()});
+window.AUTO_DEMO?demo():charger();
+</script>
+</body>
+</html>
